@@ -9,7 +9,7 @@ if(C.map){const m=$('.map');m.style.background=`url('${C.map}') center/cover`;m.
 $$('.pp').forEach((e,i)=>{const ps=[C.groom,C.bride][i].photos||[];e.innerHTML=ps.slice(0,2).map((u,j)=>`<img src="${u}" alt=""${j?' class="f2"':''}>`).join('')});
 $$('[data-sms]').forEach(a=>a.href='sms:'+C[a.dataset.sms].tel);
 $$('[data-tel]').forEach(a=>a.href='tel:'+C[a.dataset.tel].tel);
-$('#nv').href=C.links.naver;$('#kk').href=C.links.kakao;
+$('#nv').href=C.links.naver;
 
 /* 바코드 */
 let sd=(D.getTime()/6e4|0)%2147483646+1,bx=0,k=0,br='';const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
