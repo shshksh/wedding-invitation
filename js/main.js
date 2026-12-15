@@ -23,10 +23,20 @@ zm.onclick=e=>{if(e.target!==zi||e.target.closest('button'))return zc();zm.class
 
 /* 갤러리 + 라이트박스 */
 const gc=['#e8dcc6','#d9c7b0','#efe3d3','#cdb8a0','#e3d5c0','#d4c2ac'];
-const gb=i=>C.gallery[i]?`url('${C.gallery[i]}') center/cover`:`linear-gradient(135deg,${gc[i]},#f6efe2)`;
-$('.gal').innerHTML=gc.map((_,i)=>`<div class="rv z" data-i="${i}" style="background:${gb(i)}">${C.gallery[i]?'':'<span>'+(i+1)+'</span>'}</div>`).join('');
-const lb=$('#lb'),lv=$('#lb div');let gi=0;
-const show=i=>{gi=(i+6)%6;lv.style.background=gb(gi);lb.classList.add('on')};
+const G=C.gallery.slice(0,6),gb=i=>G[i]?`url('${G[i]}') center/cover`:`linear-gradient(135deg,${gc[i%6]},#f6efe2)`;
+const tile=i=>`<div class="rv z" data-i="${i}" style="background:${gb(i)}">${G[i]?'':'<span>'+(i+1)+'</span>'}</div>`;
+$('.gal').innerHTML=gc.map((_,i)=>tile(i)).join('');
+const lb=$('#lb'),lv=$('#lb div'),T=()=>Math.max(6,G.length);let gi=0;
+const show=i=>{gi=(i+T())%T();lv.style.background=G[gi]?`url('${G[gi]}') center/contain no-repeat`:gb(gi);lb.classList.add('on')};
+/* 더보기: images/gallery/gallery-07.jpg, 08, 09 … 번호 순서대로 있는 만큼 불러옴 (개수 제한 없음) */
+const gp=n=>`images/gallery/gallery-${String(n).padStart(2,'0')}.jpg`;
+const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(1);im.onerror=()=>r(0);im.src=u});
+const mw=$('#mw'),mb=$('#more');
+probe(gp(7)).then(ok=>{if(ok)mw.hidden=false});
+mb.onclick=async()=>{mb.disabled=true;mb.textContent='불러오는 중…';
+  for(let k=7;await probe(gp(k));k++){G[k-1]=gp(k);$('.gal').insertAdjacentHTML('beforeend',tile(k-1));
+    const el=$('.gal').lastElementChild;el.style.setProperty('--d',((k-7)%3)*.12+'s');io.observe(el)}
+  mw.remove()};
 $('.gal').onclick=e=>{const t=e.target.closest('[data-i]');if(t)show(+t.dataset.i)};
 lb.onclick=e=>{const r=e.clientX/innerWidth;r<.3?show(gi-1):r>.7?show(gi+1):lb.classList.remove('on')};
 
